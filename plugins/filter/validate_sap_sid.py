@@ -23,7 +23,8 @@ DOCUMENTATION = """
           reserved unless O(sid_type), O(database), O(stack) and O(platform) cover every
           restriction it carries and at least one of them falls outside its restriction. A
           restriction left unknown, by not being given or by being given a value outside the
-          accepted ones, keeps the SAP System ID reserved. The C(hdblcm) installer reserves
+          accepted ones, keeps the SAP System ID reserved. An empty string is not unknown,
+          it states that the restriction does not apply and falls outside it. The C(hdblcm) installer reserves
           all of its SAP System IDs unconditionally, so the four have no effect there.
     options:
         _input:

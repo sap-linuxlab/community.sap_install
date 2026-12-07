@@ -26,10 +26,15 @@ SAP_SID_RESERVED = {
 
 
 def _is_valid_item(value, accepted):
-    """Return the value lowercased, or None when it is not a valid value in the accepted list."""
+    """
+    Return the value lowercased, or None when it is not a valid value in the accepted list.
+
+    An empty string is a supplied context with no value, so it is returned as it is and
+    falls outside every restriction. None stays reserved for an unknown context.
+    """
     if isinstance(value, str):
         value = value.strip().lower()
-        if value in accepted:
+        if value == '' or value in accepted:
             return value
     return None
 
@@ -90,6 +95,8 @@ def validate_sap_sid(value, installer=None, sid_type=None, database=None, stack=
     platform cover every restriction it carries and at least one of them falls
     outside its restriction. A restriction left unknown, by not being given or
     by being given a value outside the accepted ones, keeps it reserved.
+    An empty string is not unknown: it states that the restriction does not
+    apply, so it falls outside the restriction.
 
     Returns a dict consisting of a 'valid' boolean and a list of
     'failed_conditions'.
