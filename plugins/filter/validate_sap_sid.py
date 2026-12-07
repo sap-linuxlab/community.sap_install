@@ -18,6 +18,13 @@ DOCUMENTATION = """
         - When an installer is given, the SAP System ID is also checked against the list of
           SAP System IDs reserved by that installer. The comparison is made on the uppercased
           value, so a lowercase SAP System ID is matched against the list as well.
+        - A few SAP System IDs are reserved by SWPM only for a certain kind of identifier,
+          database, application server stack or operating system. Such a SAP System ID stays
+          reserved unless O(sid_type), O(database), O(stack) and O(platform) cover every
+          restriction it carries and at least one of them falls outside its restriction. A
+          restriction left unknown, by not being given or by being given a value outside the
+          accepted ones, keeps the SAP System ID reserved. The C(hdblcm) installer reserves
+          all of its SAP System IDs unconditionally, so the four have no effect there.
     options:
         _input:
             description: The value to validate
@@ -31,16 +38,46 @@ DOCUMENTATION = """
             type: str
             choices: [hdblcm, swpm]
             required: false
+        sid_type:
+            description:
+                - Whether the value is the SAP System ID of the SAP system (V(sap)) or of the
+                  database (V(db)).
+            type: str
+            choices: [sap, db]
+            required: false
+        database:
+            description:
+                - The database of the SAP system, named with the SAP database code.
+            type: str
+            choices: [ada, db2, db6, hdb, mssql, ora, syb]
+            required: false
+        stack:
+            description:
+                - The application server stack of the SAP system.
+            type: str
+            choices: [abap, java]
+            required: false
+        platform:
+            description:
+                - The operating system of the SAP system. V(i5) is IBM i, formerly i5/OS.
+            type: str
+            choices: [i5, linux, solaris, unix, windows]
+            required: false
 """
 
 EXAMPLES = """
-# Get detailed validation results
+# Execute without installer
 - set_fact:
     validation: "{{ my_sid | community.sap_install.validate_sap_sid }}"
 
-# Include the SAP System IDs reserved by hdblcm
+# Execute with installer 'hdblcm'
 - set_fact:
     validation: "{{ my_sid | community.sap_install.validate_sap_sid('hdblcm') }}"
+
+# Execute with installer 'swpm', DBSID and database 'ora'
+- set_fact:
+    validation: "{{ my_db_sid | community.sap_install.validate_sap_sid('swpm',
+                                  sid_type='db', database='ora') }}"
 
 # Use in assert with detailed error message
 - assert:

@@ -10,31 +10,14 @@ from ansible_collections.community.sap_install.plugins.plugin_utils.sap_installe
     SWPM,
     assert_known_installer,
 )
-
-# List of reserved SIDs for 'hdblcm'.
-# Source is not SAP Note, but installation guide:
-# 'SAP HANA Cockpit Installation and Update Guide'
-# This is separate list from SWPM, because they are not identical.
-SAP_SID_RESERVED_HDBLCM = [
-    'ADD', 'ALL', 'AMD', 'AND', 'ANY', 'ARE', 'ASC', 'AUX', 'AVG', 'BIT',
-    'CDC', 'COM', 'CON', 'DBA', 'END', 'EPS', 'FOR', 'GET', 'GID', 'IBM',
-    'INT', 'KEY', 'LOG', 'LPT', 'MAP', 'MAX', 'MIN', 'MON', 'NIX', 'NOT',
-    'NUL', 'OFF', 'OLD', 'OMS', 'OUT', 'PAD', 'PRN', 'RAW', 'REF', 'ROW',
-    'SAP', 'SET', 'SGA', 'SHG', 'SID', 'SQL', 'SUM', 'SYS', 'TMP', 'TOP',
-    'UID', 'USE', 'USR', 'VAR',
-]
-
-# List of reserved SIDs for 'SWPM'.
-# Source: SAP Note 1979280 version 24 (2026/01/08)
-SAP_SID_RESERVED_SWPM = [
-    'ADD', 'ADM', 'ALL', 'AMD', 'AND', 'ANY', 'ARE', 'ASC', 'AUX', 'AVG',
-    'BIN', 'BIT', 'CDC', 'COM', 'CON', 'DAA', 'DBA', 'DBM', 'DBO', 'DTD',
-    'ECO', 'END', 'EPS', 'EXE', 'FOR', 'GET', 'GID', 'IBM', 'INT', 'KEY',
-    'LIB', 'LOG', 'LPT', 'MAP', 'MAX', 'MEM', 'MIG', 'MIN', 'MON', 'NET',
-    'NIX', 'NOT', 'NUL', 'OFF', 'OLD', 'OMS', 'OUT', 'PAD', 'PRN', 'RAW',
-    'REF', 'ROW', 'SAP', 'SET', 'SGA', 'SHG', 'SID', 'SQL', 'SUM', 'SYS',
-    'TMP', 'TOP', 'TRC', 'UID', 'USE', 'USR', 'VAR',
-]
+from ansible_collections.community.sap_install.plugins.plugin_utils.sap_sid_reserved import (
+    SAP_SID_DATABASES,
+    SAP_SID_PLATFORMS,
+    SAP_SID_RESERVED_HDBLCM,
+    SAP_SID_RESERVED_SWPM,
+    SAP_SID_STACKS,
+    SAP_SID_TYPES,
+)
 
 SAP_SID_RESERVED = {
     HDBLCM: SAP_SID_RESERVED_HDBLCM,
@@ -42,7 +25,54 @@ SAP_SID_RESERVED = {
 }
 
 
-def validate_sap_sid(value, installer=None):
+def _is_valid_item(value, accepted):
+    """Return the value lowercased, or None when it is not a valid value in the accepted list."""
+    if isinstance(value, str):
+        value = value.strip().lower()
+        if value in accepted:
+            return value
+    return None
+
+
+def _is_reserved(restrictions, context):
+    """
+    Report whether a reserved SAP System ID applies in the given context.
+
+    The SAP System ID stays reserved unless the caller supplied the context of
+    every restriction it carries and at least one of those values falls outside
+    its restriction. No restrictions at all means the SAP System ID is always
+    reserved.
+    """
+    matched = True
+    for restriction, accepted in restrictions.items():
+        supplied = context.get(restriction)
+        if supplied is None:
+            # Without this context the SAP System ID stays reserved, whatever
+            # the other restrictions say.
+            return True
+        if supplied not in accepted:
+            matched = False
+    return matched
+
+
+def _reserved_condition(installer, sid, restrictions):
+    """Describe a reserved SAP System ID and the restrictions it is reserved under."""
+    clauses = []
+    if 'sid_types' in restrictions:
+        clauses.append("as a %s" % " or ".join(t.upper() + 'SID' for t in restrictions['sid_types']))
+    if 'databases' in restrictions:
+        clauses.append("for %s" % " or ".join(d.upper() for d in restrictions['databases']))
+    if 'stacks' in restrictions:
+        clauses.append("for %s application servers" % " or ".join(s.upper() for s in restrictions['stacks']))
+    if 'platforms' in restrictions:
+        clauses.append("on %s" % " or ".join(p.upper() for p in restrictions['platforms']))
+
+    return "Must not be a SAP System ID reserved by %s, but '%s' is reserved%s!" % (
+        installer, sid, (' ' + ', '.join(clauses)) if clauses else ''
+    )
+
+
+def validate_sap_sid(value, installer=None, sid_type=None, database=None, stack=None, platform=None):
     """
     Validate an SAP System ID and return detailed failure information.
 
@@ -52,11 +82,14 @@ def validate_sap_sid(value, installer=None):
     3. Must be exactly 3 characters
     4. Must not start with a digit
     5. Must consist of alpha characters and digits only
+    6. Must not be a reserved SAP System ID for the given installer and context
 
-    When installer is given, the SAP System ID is additionally checked against
-    that installer's list of reserved SAP System IDs. The comparison is made on
-    the uppercased value, so a lowercase SAP System ID is matched against the
-    list as well.
+    A few SAP System IDs are reserved by SWPM only for a certain kind of
+    identifier, database, application server stack or operating system.
+    Such a SAP System ID stays reserved unless sid_type, database, stack and
+    platform cover every restriction it carries and at least one of them falls
+    outside its restriction. A restriction left unknown, by not being given or
+    by being given a value outside the accepted ones, keeps it reserved.
 
     Returns a dict consisting of a 'valid' boolean and a list of
     'failed_conditions'.
@@ -108,12 +141,20 @@ def validate_sap_sid(value, installer=None):
             "Must not contain any characters other than alpha characters or digits!"
         )
 
-    # Reserved by the installer
-    if installer is not None and stripped.upper() in SAP_SID_RESERVED[installer]:
-        result['valid'] = False
-        result['failed_conditions'].append(
-            f"Must not be a SAP System ID reserved by {installer}, "
-            f"but '{stripped}' is reserved!"
-        )
+    # Reserved by the installer, unless the caller's context rules it out
+    if installer is not None:
+        reserved_sids = SAP_SID_RESERVED[installer]
+        restrictions = reserved_sids.get(stripped.upper())
+        context = {
+            'sid_types': _is_valid_item(sid_type, SAP_SID_TYPES),
+            'databases': _is_valid_item(database, SAP_SID_DATABASES),
+            'stacks': _is_valid_item(stack, SAP_SID_STACKS),
+            'platforms': _is_valid_item(platform, SAP_SID_PLATFORMS),
+        }
+        if restrictions is not None and _is_reserved(restrictions, context):
+            result['valid'] = False
+            result['failed_conditions'].append(
+                _reserved_condition(installer, stripped, restrictions)
+            )
 
     return result
