@@ -41,6 +41,83 @@
   when: __sap_swpm_fact_product_prefix | length == 0
 
 
+# SAP Product ID segments.
+# Everything after the prefix is a list of dot separated segments used by all remaining facts.
+# Example: ['S4HANA2025', 'CORE', 'HDB', 'ABAP']
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Product ID segments
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_product_segments: "{{ __sap_swpm_product_id_rest.split('.') }}"
+  vars:
+    __sap_swpm_product_id_rest:
+      "{{ (__sap_swpm_fact_vars['sap_swpm_product_catalog_id'] | d('') | string | trim).split(':', 1) | last }}"
+  when:
+    - __sap_swpm_fact_product_prefix | length > 0
+    - __sap_swpm_product_id_rest | length > 0
+
+# SAP Product ID database type.
+# The database is used in SAP SID filter argument 'database' in lowercase.
+# The database is left empty for database independent products ('IND').
+# Index [-2] takes the second last segment, which is safe for shorter product IDs as well.
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Product ID database
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_db_type: "{{ __sap_swpm_fact_product_segments[-2] | lower }}"
+  when:
+    - __sap_swpm_fact_product_segments | length >= 3
+    - __sap_swpm_fact_product_segments[-2] in __sap_swpm_product_database_list
+
+# SAP Product ID scenario.
+# The scenario is kept in upper case, exactly as it appears in the SAP Product Catalog,
+# because it is only ever compared against the vocabulary of the SAP Product Catalog.
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Product ID scenario
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_product_scenario: "{{ __sap_swpm_fact_product_segments[-1] }}"
+  when:
+    - __sap_swpm_fact_product_segments | length >= 3
+    - __sap_swpm_fact_product_segments[-1] in __sap_swpm_product_scenario_list
+
+
+# SAP Application Server Stack
+# The stack is resolved from the first source which recognizes its value, in the order:
+# 1. prefix in '__sap_swpm_fact_product_prefix'.
+# 2. subset segment in '__sap_swpm_fact_product_segments'.
+# 3. scenario in '__sap_swpm_fact_product_scenario'.
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Application Server Stack from the prefix
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_stack:
+      "{{ 'abap' if __sap_swpm_fact_product_prefix in __sap_swpm_product_prefix_stack_dict.abap
+          else 'java' }}"
+  when: __sap_swpm_fact_product_prefix
+          in (__sap_swpm_product_prefix_stack_dict.abap
+              + __sap_swpm_product_prefix_stack_dict.java)
+
+# The subset segment is only present in the four segment format, where it names either the stack
+# itself ('NW_DI:S4HANA1709.JAVA.HDB.HA') or the SAP product ('NW_DI:BS2016.ERP608.HDB.HA').
+#
+# Every subset in the SAP Product Catalog other than 'JAVA' belongs to an ABAP product,
+# because there are only two stacks: ABAP and Java.
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Application Server Stack from the subset segment
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_stack:
+      "{{ 'java' if __sap_swpm_fact_product_segments[1] == 'JAVA'
+          else 'abap' }}"
+  when:
+    - __sap_swpm_fact_stack | length == 0
+    - __sap_swpm_fact_product_segments | length == 4
+
+# The scenario names the stack only for products which are installed for both stacks,
+# for example the ERS instance ('NW_ERS:S4HANA2025.CORE.HDB.ABAPHA').
+- name: SAP SWPM - SAP Product ID - Set fact with SAP Application Server Stack from the scenario
+  ansible.builtin.set_fact:
+    __sap_swpm_fact_stack:
+      "{{ 'abap' if __sap_swpm_fact_product_scenario in __sap_swpm_product_scenario_stack_dict.abap
+          else 'java' }}"
+  when:
+    - __sap_swpm_fact_stack | length == 0
+    - __sap_swpm_fact_product_scenario
+      in (__sap_swpm_product_scenario_stack_dict.abap
+          + __sap_swpm_product_scenario_stack_dict.java)
+
+
 # We cannot reliably detect some products like Database load and we have to fail, unless user acknowledges risks.
 # Only DB Load is currently implemented with the variable `sap_swpm_db_load_force`.
 - name: Block for Database Load

@@ -49,6 +49,136 @@ __sap_swpm_firewall_service_name_cs: "sap-nw-central"
 __sap_swpm_firewall_service_name_app: "sap-nw-app"
 
 
+### Internal variables for parsing of the SAP Product ID.
+# The SAP Product ID has the format 'PREFIX:RELEASE[.SUBSET].DATABASE.SCENARIO'.
+# Example: 'NW_ABAP_ASCS:S4HANA2025.CORE.HDB.ABAP'
+#
+# List of available IDs can be extracted from the extracted SWPM using:
+# grep -Po '<component\s[^>]*?\bid="\K[^"]*' product.catalog | sort -u
+#
+# NOTE: The 'output-dir' attribute is optional, so filtering the components by it
+#       silently skips 196 of the 4593 IDs of SWPM 1.0 SP 47 and SWPM 2.0 SP 23.
+#
+# The SAP Product Catalog also contains entries which are not installable products,
+# therefore every list below is a closed vocabulary taken from the products that are known.
+
+## Database
+# List of databases in the second to last segment of the SAP Product ID.
+# NOTE: The segment value 'IND' (database independent) is intentionally absent,
+#       because it must not resolve to any database.
+__sap_swpm_product_database_list:
+  - 'ADA'  # SAP MaxDB
+  - 'DB2'  # IBM Db2 for z/OS
+  - 'DB6'  # IBM Db2 for Linux, UNIX and Windows
+  - 'HDB'  # SAP HANA
+  - 'ORA'  # Oracle Database
+  - 'SYB'  # SAP Adaptive Server Enterprise (SAP ASE)
+
+## Stack
+# Dictionary of SAP stacks and the SAP Product ID prefixes which identify them.
+# This is the most reliable source of the stack, because the prefix identifies the product itself,
+# while the scenario in the last segment only distinguishes the variants of one product.
+#
+# Prefixes of dual stack products are intentionally absent, because such a product carries
+# both stacks and there is no single correct value to assign.
+# Only few IDs are affected: 'NW_ABAP_DB_ORA_EXADATA_DS'
+#
+# NOTE: Prefixes must be matched as a whole and never as a substring,
+#       because dual stack 'NW_ABAP_DB_ORA_EXADATA_JAVA' contains both '_ABAP' and '_JAVA'.
+__sap_swpm_product_prefix_stack_dict:
+  abap:
+    - 'NW_ABAP_ASCS'                  # ABAP central services instance (ASCS)
+    - 'NW_ABAP_CI'                    # ABAP primary application server instance (PAS)
+    - 'NW_ABAP_CI_STUB'               # ABAP primary application server instance (PAS)
+    - 'NW_ABAP_DB'                    # ABAP database load (DB load)
+    - 'NW_ABAP_DB_DBRefresh'          # ABAP database refresh (DB refresh)
+    - 'NW_ABAP_DB_ORA_EXADATA'        # ABAP RAC/ASM/Exadata DB install or preparation
+    - 'NW_ABAP_OneHost'               # ABAP One Host Installation
+  java:
+    - 'NW_Java_SCS'                   # Java central services instance (SCS)
+    - 'NW_Java_CI'                    # Java primary application server instance (PAS)
+    - 'NW_Java_DB'                    # Java database load (DB load)
+    - 'NW_Java_DB_DBRefresh'          # Java database refresh (DB refresh)
+    - 'NW_Java_OneHost'               # Java One Host Installation
+    - 'NW_ABAP_DB_ORA_EXADATA_JAVA'   # Java RAC/ASM/Exadata DB install or preparation
+
+# Dictionary of SAP stacks and the scenarios which identify them.
+# The scenario is the least reliable source of the stack and is used only for products
+# which are not identified by previous checksm (e.g. 'NW_ERS:S4HANA2023.CORE.HDB.ABAPHA'):
+# - Prefix 'NW_ERS' without any stack information.
+# - Segment 'CORE' without any stack information.
+# - Database 'HDB'
+# - Scenario 'ABAPHA' which identifies the stack as ABAP.
+#
+# NOTE:
+# - IBU - Is under Java (SAP NetWeaver 7.5) because of prefixes using 'NW_Java'.
+#         NW_DI, NW_ERS, NW_Java_CI, NW_Java_DB, NW_Java_SCS
+
+# - PIABAP, PIJAVA - the ABAP and the Java part of a dual stack Process Integration (PI/PO) system.
+# - PI - the predecessor of PIABAP, used before SAP NetWeaver 7.5 split the dual stack
+#        Process Integration (PI/PO) installation into a separate scenario per stack.
+#        It is an ABAP scenario, there is no Process Integration product installing Java with it.
+#
+# NOTE: Scenarios ending with 'HA' are the High Availability variant of the same stack.
+__sap_swpm_product_scenario_stack_dict:
+  abap:
+    - 'ABAP'
+    - 'ABAPHA'
+    - 'PI'          # ABAP Process Integration (SAP NetWeaver 7.31 or older)
+    - 'PIHA'        # ABAP Process Integration High Availability (SAP NetWeaver 7.31 or older)
+    - 'PIABAP'      # ABAP Process Integration (SAP NetWeaver 7.5 or newer)
+    - 'PIABAPHA'    # ABAP Process Integration High Availability (SAP NetWeaver 7.5 or newer)
+  java:
+    - 'AE'          # Advanced Adapter Engine
+    - 'AEHA'        # Advanced Adapter Engine High Availability
+    - 'AEX'         # Advanced Adapter Engine Extended
+    - 'AEXHA'       # Advanced Adapter Engine Extended High Availability
+    - 'IBU'
+    - 'IBUHA'
+    - 'PIJAVA'      # Java Process Integration (SAP NetWeaver 7.5 or newer)
+    - 'PIJAVAHA'    # Java Process Integration High Availability (SAP NetWeaver 7.5 or newer)
+
+# Scenarios which do not identify a single SAP application server stack.
+# - CP, HACP, SCP - System Copy variants, which exist for both stacks.
+# - HA - High Availability variant, which exists for both stacks.
+# - PD - a preparation or a standalone option, which exists for both stacks.
+__sap_swpm_product_scenario_stackless_list:
+  - 'CP'
+  - 'HA'
+  - 'HACP'
+  - 'PD'
+  - 'SCP'
+
+# All scenarios known to this role, used to recognize the last segment of the SAP Product ID.
+__sap_swpm_product_scenario_list:
+  "{{ __sap_swpm_product_scenario_stack_dict.abap
+      + __sap_swpm_product_scenario_stack_dict.java
+      + __sap_swpm_product_scenario_stackless_list }}"
+
+## Installation type
+# The two lists below group the same scenarios by what is installed instead of by the stack,
+# and are used in 'pre_install/install_type.yml'.
+
+# Scenarios which install a High Availability system.
+# These are all scenarios ending with 'HA', plus the System Copy of a High Availability system.
+__sap_swpm_product_scenario_ha_list:
+  - 'ABAPHA'
+  - 'AEHA'
+  - 'AEXHA'
+  - 'HA'
+  - 'HACP'        # System Copy of a High Availability system
+  - 'IBUHA'
+  - 'PIABAPHA'
+  - 'PIHA'
+  - 'PIJAVAHA'
+
+# Scenarios which install a System Copy instead of a new SAP system.
+__sap_swpm_product_scenario_system_copy_list:
+  - 'CP'
+  - 'HACP'        # System Copy of a High Availability system
+  - 'SCP'
+
+
 ### Internal variables for SAP detection.
 
 # Dictionary Matrix of product prefixes and sections combinations that must be enforced.
