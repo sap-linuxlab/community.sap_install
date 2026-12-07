@@ -5,7 +5,7 @@
 from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
-### SAP HANA database lifecycle manager (hdblcm)
+# SAP HANA database lifecycle manager (hdblcm)
 # Reference: SAP HANA Cockpit Installation and Update Guide
 
 # Dictionary of SIDs reserved by the hdblcm.
@@ -21,7 +21,7 @@ SAP_SID_RESERVED_HDBLCM = {
     )
 }
 
-### Software Provisioning Manager (SWPM)
+# Software Provisioning Manager (SWPM)
 # Reference: SAP Note 1979280 version 24 (2026/01/08)
 
 # SWPM installer accepts additional arguments for conditional reservations.
