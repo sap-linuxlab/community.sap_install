@@ -6,7 +6,7 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 # SAP HANA database lifecycle manager (hdblcm)
-# Reference: SAP HANA Cockpit Installation and Update Guide
+# Reference: SAP HANA Server Installation and Update Guide
 
 # Dictionary of SIDs reserved by the hdblcm.
 # The guide states no condition for any of these, beside SID.
