@@ -126,8 +126,13 @@ This can be inherited from the variable `sap_hana_cluster_nodes`.
 
 - **node_name**<br>
     Short hostname of the node (String).<br>
+    It must match the hostname of the managed host.<br>
+    The name of the primary node is used to register the secondary node for HSR.<br>
 - **node_ip**<br>
     IP address of the node (String).<br>
+    It must be an IPv4 address that is configured on the managed host.<br>
+    It is used to identify the host and to update `/etc/hosts`, if `sap_ha_install_hana_hsr_update_etchosts` is `true`.<br>
+    It does not configure the HSR replication network. Use `node_hsr_ip` for a dedicated replication network.<br>
 - **node_role**<br>
     Role of the node in the HSR setup (String).<br>
     Available options: `primary`, `secondary`.<br>
