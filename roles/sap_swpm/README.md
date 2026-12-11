@@ -778,7 +778,7 @@ The `sapjsf` password for JAVA UME used in section `nw_config_java_ume`.
 The SAP System ID (SID) of Database, used across all database types in SWPM 1 and SWPM 2.<br>
 Value must be a valid SAP System ID (SID) consisting of 3 alphanumeric characters.<br>
 See SAP Note `1979280` for more information about non-HANA databases.<br>
-See `SAP HANA Cockpit Installation Guide` for more information about HANA databases.
+See `SAP HANA Server Installation and Update Guide` for more information about HANA databases.
 
 #### sap_swpm_db_instance_nr
 - _Type:_ `string`

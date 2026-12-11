@@ -110,6 +110,8 @@
   when:
     - __sap_swpm_fact_vars['sap_swpm_sum_start']
     - not __sap_swpm_fact_vars['sap_swpm_observer_mode']
-    - "'NW_ABAP_CI:' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id'] or
-       'NW_ABAP_OneHost:' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id']"
+    # The ABAP stack is required, because 'sum_push_to_finish.yml' drives SUM for ABAP.
+    # It uses the 'sumabap' endpoints and waits for the dialogs of 'SUM4ABAP'.
+    - __sap_swpm_fact_stack == 'abap'
+    - __sap_swpm_fact_product_prefix in ['NW_ABAP_CI', 'NW_ABAP_OneHost']
     - not __sap_swpm_fact_sap_detected or sap_swpm_force

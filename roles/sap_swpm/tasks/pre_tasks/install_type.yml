@@ -14,15 +14,13 @@
   ansible.builtin.set_fact:
     __sap_swpm_fact_installation_type: "restore"
     __sap_swpm_fact_installation_header: "System Copy restore from backup"
-  when: "'.CP' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id']"
+  when: __sap_swpm_fact_product_scenario in __sap_swpm_product_scenario_system_copy_list
 
 - name: SAP SWPM - Install Type - Set fact if SAP Product ID indicates High Availability installation
   ansible.builtin.set_fact:
     __sap_swpm_fact_installation_type: "ha"
     __sap_swpm_fact_installation_header: "High Availability Installation using virtual hostname"
-  when: "'.ABAPHA' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id'] or
-         '.HA' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id'] or
-         '.HACP' in __sap_swpm_fact_vars['sap_swpm_product_catalog_id']"
+  when: __sap_swpm_fact_product_scenario in __sap_swpm_product_scenario_ha_list
 
 # Reset facts task file handles most cases, but it cannot override highest tiers of precedence.
 - name: SAP SWPM - Install Type - Fail if unsupported installation type is detected
@@ -41,7 +39,7 @@
   ansible.builtin.fail:
     msg: "FAIL: 'sap_swpm_virtual_hostname' is not defined or is defined with an empty string!"
   when:
-    - __sap_swpm_fact_installation_type is search('ha')
+    - __sap_swpm_fact_installation_type in ['ha']
     - __sap_swpm_fact_vars['sap_swpm_virtual_hostname'] is not defined
 
 

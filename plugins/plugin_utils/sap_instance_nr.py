@@ -12,7 +12,7 @@ from ansible_collections.community.sap_install.plugins.plugin_utils.sap_installe
 
 # Minimum and maximum accepted instance numbers for 'hdblcm'.
 # Source is not SAP Note, but installation guide:
-# 'SAP HANA Cockpit Installation and Update Guide'
+# 'SAP HANA Server Installation and Update Guide'
 #
 # SWPM does not restrict the instance number beyond it being two digits.
 SAP_INSTANCE_NR_RANGE = {
