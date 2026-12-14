@@ -55,7 +55,7 @@ def validate_sap_sid(value, installer=None):
     4. Must not start with a digit
     5. Must consist of alpha characters and digits only
     6. Must not be a reserved SAP System ID for the given installer
-    
+
     When installer is given, the SAP System ID is additionally checked against
     that installer's list of reserved SAP System IDs. The comparison is made on
     the uppercased value, so a lowercase SAP System ID is matched against the
