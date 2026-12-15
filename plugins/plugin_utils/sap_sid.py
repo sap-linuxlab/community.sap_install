@@ -11,10 +11,8 @@ from ansible_collections.community.sap_install.plugins.plugin_utils.sap_installe
     assert_known_installer,
 )
 
-# List of reserved SIDs for 'hdblcm'.
-# Source is not SAP Note, but installation guide:
-# 'SAP HANA Cockpit Installation and Update Guide'
-# This is separate list from SWPM, because they are not identical.
+# List of SIDs reserved by the hdblcm.
+# Reference: SAP HANA Server Installation and Update Guide
 SAP_SID_RESERVED_HDBLCM = [
     'ADD', 'ALL', 'AMD', 'AND', 'ANY', 'ARE', 'ASC', 'AUX', 'AVG', 'BIT',
     'CDC', 'COM', 'CON', 'DBA', 'END', 'EPS', 'FOR', 'GET', 'GID', 'IBM',
@@ -24,8 +22,12 @@ SAP_SID_RESERVED_HDBLCM = [
     'UID', 'USE', 'USR', 'VAR',
 ]
 
-# List of reserved SIDs for 'SWPM'.
-# Source: SAP Note 1979280 version 24 (2026/01/08)
+# List of SIDs reserved by the SWPM.
+# Reference: SAP Note 1979280 version 24 (2026/01/08)
+# This SAP Note lists some reservations only under specific combinations of
+# SAP type, database, stack and platform.
+# Implementation of validation based on these specific conditions
+# was considered, but not implemented because of the added complexity.
 SAP_SID_RESERVED_SWPM = [
     'ADD', 'ADM', 'ALL', 'AMD', 'AND', 'ANY', 'ARE', 'ASC', 'AUX', 'AVG',
     'BIN', 'BIT', 'CDC', 'COM', 'CON', 'DAA', 'DBA', 'DBM', 'DBO', 'DTD',
@@ -52,6 +54,7 @@ def validate_sap_sid(value, installer=None):
     3. Must be exactly 3 characters
     4. Must not start with a digit
     5. Must consist of alpha characters and digits only
+    6. Must not be a reserved SAP System ID for the given installer
 
     When installer is given, the SAP System ID is additionally checked against
     that installer's list of reserved SAP System IDs. The comparison is made on
