@@ -73,6 +73,11 @@
       which fails the following validation criteria:
       {% for condition in (__sap_swpm_fact_vars['sap_swpm_sid'] | community.sap_install.validate_sap_sid('swpm')).failed_conditions %}
       - {{ condition }}
+      {% if 'reserved' in condition %}
+        NOTE: This SID is defined in SAP NOTE 1979280 as reserved.
+        Set 'sap_swpm_skip_reserved_sid_validation' to true to skip this check,
+        if you wish to proceed with a reserved SID regardless of the recommendation.
+      {% endif %}
       {% endfor %}
   when:
     - not sap_swpm_skip_reserved_sid_validation | d(false)
