@@ -22,7 +22,15 @@
         name: community.sap_install.sap_general_preconfigure
       vars:
         sap_general_preconfigure_domain: 'example.com'  # Defines the valid DNS domain for the hosts.
-        sap_general_preconfigure_fail_if_reboot_required: false  # Ensures that the playbook will not fail if reboot is required.
+        sap_general_preconfigure_update: true  # Ensures that the system is updated.
+        sap_general_preconfigure_reboot_ok: false  # Do not reboot here because sap_netweaver_preconfigure will reboot if required.
+
+        # (RedHat specific) RHEL OS generally comes with SElinux enabled in 'enforcing' mode by default.
+        # Executing this role with default mode set to 'permissive' will attempt to lower the SElinux mode to 'permissive'.
+        # This will fail if the default value of 'sap_general_preconfigure_fail_if_selinux_mode_lowered' is not set to false,
+        # or the SElinux mode is not already set to 'permissive'.
+        sap_general_preconfigure_selinux_mode: 'enforcing'  # The desired SELinux mode
+        # sap_general_preconfigure_fail_if_selinux_mode_lowered: false  # False means do not fail if SELinux mode is lowered.
 
     - name: Execute Ansible Role sap_netweaver_preconfigure
       ansible.builtin.include_role:
@@ -30,4 +38,3 @@
       vars:
         sap_netweaver_preconfigure_update: true  # Ensures that the system is updated before SAP installation.
         sap_netweaver_preconfigure_reboot_ok: true  # Allows the system to reboot if required.
-        sap_netweaver_preconfigure_fail_if_reboot_required: false  # Ensures that the playbook will not fail if reboot is required.

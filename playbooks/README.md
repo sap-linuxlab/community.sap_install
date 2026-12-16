@@ -72,16 +72,24 @@ hana2
 sap_playbook_parameter_confirm: false  # Set to true, if playbooks should wait for confirmation before execution.
 
 # Variables for Ansible Role 'sap_general_preconfigure'
-sap_general_preconfigure_domain: my.sap.domain
+sap_general_preconfigure_domain: 'example.com'
 sap_general_preconfigure_modify_etc_hosts: true
 sap_general_preconfigure_update: true
-sap_general_preconfigure_fail_if_reboot_required: false
+sap_general_preconfigure_reboot_ok: false
 
 # Variables for Ansible Role 'sap_hana_preconfigure'
 sap_hana_preconfigure_update: true
-sap_hana_preconfigure_fail_if_reboot_required: false
 sap_hana_preconfigure_reboot_ok: true
 ```
+> **(RedHat specific) NOTE:** RHEL OS generally comes with SElinux enabled in 'enforcing' mode by default.<br>
+> Executing this role with default mode set to `permissive` will attempt to lower the SElinux mode to `permissive`.<br>
+> This will fail if the default value of `sap_general_preconfigure_fail_if_selinux_mode_lowered` is not set to `false`,
+> or the SElinux mode is not already set to `permissive`.<br>
+> Add following variables to your variable file if you want to control the SELinux behavior:
+> ```yaml
+> sap_general_preconfigure_selinux_mode: 'enforcing'
+> # sap_general_preconfigure_fail_if_selinux_mode_lowered: false
+> ```
 
 > **NOTE:** See the README of the roles `sap_general_preconfigure` and `sap_hana_preconfigure` for detailed information on the variables and their usage.
 
