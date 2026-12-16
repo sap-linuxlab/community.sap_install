@@ -48,28 +48,8 @@
       when: __sap_swpm_fact_vars[var_item] is not community.sap_install.valid_sap_instance_nr
 
 
-# NOTE: The next two tasks are intentionally duplicated, they differ only in the installer argument of the SID plugin.
-# The plugin does not accept 'none' or an empty string as installer, which could be considered as condition.
-# Choosing the installer in Jinja2 would need a more complex condition, so two small tasks are clearer.
-- name: SAP SWPM - Validation - Fail if 'sap_swpm_db_sid' is not compliant
-  ansible.builtin.fail:
-    msg: |
-      FAIL: The variable 'sap_swpm_db_sid' is defined as: '{{ __sap_swpm_fact_vars['sap_swpm_db_sid'] }}',
-      which fails the following validation criteria:
-      {% for condition in (__sap_swpm_fact_vars['sap_swpm_db_sid'] | community.sap_install.validate_sap_sid('swpm')).failed_conditions %}
-      - {{ condition }}
-      {% if 'reserved' in condition %}
-        NOTE: This SID is defined in SAP NOTE 1979280 as reserved.
-        Set 'sap_swpm_skip_reserved_sid_validation' to true to skip this check,
-        if you wish to proceed with a reserved SID regardless of the recommendation.
-      {% endif %}
-      {% endfor %}
-  when:
-    - not sap_swpm_skip_reserved_sid_validation | d(false)
-    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is defined
-    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is not community.sap_install.valid_sap_sid('swpm')
-
-- name: SAP SWPM - Validation - Fail if 'sap_swpm_db_sid' is not compliant without reservation validation
+# Check is always performed to ensure that formatting is compliant with SAP requirements.
+- name: SAP SWPM - Validation - Fail if 'sap_swpm_db_sid' format is not compliant
   ansible.builtin.fail:
     msg: |
       FAIL: The variable 'sap_swpm_db_sid' is defined as: '{{ __sap_swpm_fact_vars['sap_swpm_db_sid'] }}',
@@ -78,6 +58,35 @@
       - {{ condition }}
       {% endfor %}
   when:
-    - sap_swpm_skip_reserved_sid_validation | d(false)
     - __sap_swpm_fact_vars['sap_swpm_db_sid'] is defined
     - __sap_swpm_fact_vars['sap_swpm_db_sid'] is not community.sap_install.valid_sap_sid
+
+# Check is performed to ensure that the SID is not reserved according to SAP NOTE 1979280.
+# Skipped if 'sap_swpm_skip_reserved_sid_validation' is set to true, or if the SID is not reserved.
+- name: SAP SWPM - Validation - Fail if 'sap_swpm_db_sid' is reserved according to SAP NOTE 1979280
+  ansible.builtin.fail:
+    msg: |
+      FAIL: The variable 'sap_swpm_db_sid' is defined as: '{{ __sap_swpm_fact_vars['sap_swpm_db_sid'] }}',
+      which fails the following validation criteria:
+      {% for condition in (__sap_swpm_fact_vars['sap_swpm_db_sid'] | community.sap_install.validate_sap_sid('swpm')).failed_conditions %}
+      - {{ condition }}
+      {% endfor %}
+
+      NOTE: This SID is defined in SAP NOTE 1979280 as reserved.
+      Set 'sap_swpm_skip_reserved_sid_validation' to true to skip this check,
+      if you wish to proceed with a reserved SID regardless of the recommendation.
+  when:
+    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is defined
+    - not sap_swpm_skip_reserved_sid_validation | d(false)
+    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is not community.sap_install.valid_sap_sid('swpm')
+
+- name: SAP SWPM - Validation - Warn if 'sap_swpm_db_sid' is reserved according to SAP NOTE 1979280
+  ansible.builtin.debug:
+    msg: |
+      WARN: The variable 'sap_swpm_db_sid' is defined as: '{{ __sap_swpm_fact_vars['sap_swpm_db_sid'] }}',
+      which is reserved according to SAP NOTE 1979280.
+      The variable 'sap_swpm_skip_reserved_sid_validation' is set to true and the role will continue despite the reserved SID.
+  when:
+    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is defined
+    - sap_swpm_skip_reserved_sid_validation | d(false)
+    - __sap_swpm_fact_vars['sap_swpm_db_sid'] is not community.sap_install.valid_sap_sid('swpm')
