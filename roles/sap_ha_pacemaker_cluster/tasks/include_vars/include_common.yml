@@ -19,31 +19,29 @@
     - sap_ha_pacemaker_cluster_vip_client_interface == ''
 
 
-# Load variable files in order:
-# 1. Suse.yml / RedHat.yml - Specific to OS family.
-# 2. SLES_15.yml / RedHat_9.yml - Specific to distribution (SLES, SLES_SAP or RedHat) and major release.
-# 3. SLES_15.6.yml / RedHat_9.2 - Specific to distribution (SLES, SLES_SAP or RedHat) and minor release.
-# 4. SLES_SAP_15.yml - Specific to distribution SLES_SAP and major release.
-# 5. SLES_SAP_15.6.yml - Specific to distribution SLES_SAP and minor release.
-- name: "SAP HA Prepare Pacemaker - Include environment specific variables"
-  ansible.builtin.include_vars: "{{ __vars_file }}"
-  loop: "{{ __var_files }}"
+# The filter will use Ansible facts to determine the appropriate OS specific vars files to include.
+# NOTE: Higher-numbered files override variables defined in earlier files.
+# Example of files loading order:
+#
+# | # | SLES          | SLES_SAP          | RHEL                 | Scope                         |
+# |---|---------------|-------------------|----------------------|-------------------------------|
+# | 1 | Suse.yml      | Suse.yml          | RedHat.yml           | OS family                     |
+# | 2 | SLES.yml      | SLES_SAP.yml      | -                    | Distribution                  |
+# | 3 | SLES_16.yml   | SLES_16.yml       | RedHat_10.yml        | Distribution & major release  |
+# | 4 | -             | SLES_SAP_16.yml   | -                    | SLES_SAP major release        |
+# | 5 | -             | -                 | RedHat_10.1.plus.yml | 10.1 and later minor releases |
+# | 6 | -             | -                 | RedHat_10.2.plus.yml | 10.2 and later minor releases |
+# | 7 | SLES_16.1.yml | SLES_16.1.yml     | RedHat_10.2.yml      | Distribution & minor release  |
+# | 8 | -             | SLES_SAP_16.1.yml | -                    | SLES_SAP minor release        |
+
+# Reason for noqa: Static Ansible Lint attempts to validate filter without gathered facts.
+# This noqa has no impact on actual functionality, but removes linting warnings from IDE.
+- name: "SAP HA Prepare Pacemaker - Include environment specific variables"  # noqa: jinja[invalid]
+  ansible.builtin.include_vars:
+    file: "{{ __vars_file }}"
+  loop: "{{ ansible_facts | community.sap_install.get_sap_os_vars_files }}"
   vars:
     __vars_file: "{{ role_path }}/vars/{{ item }}"
-    __distribution_major: "{{ ansible_facts['distribution'] ~ '_' ~ ansible_facts['distribution_major_version'] }}"
-    __distribution_minor: "{{ ansible_facts['distribution'] ~ '_' ~ ansible_facts['distribution_version'] }}"
-    # Enables loading of shared vars between SLES and SLES_SAP
-    __distribution_major_split: "{{ ansible_facts['distribution'].split('_')[0] ~ '_' ~ ansible_facts['distribution_major_version'] }}"
-    __distribution_minor_split: "{{ ansible_facts['distribution'].split('_')[0] ~ '_' ~ ansible_facts['distribution_version'] }}"
-    __var_files: >-
-      {{
-        [
-          ansible_facts['os_family'] ~ '.yml',
-          (ansible_facts['distribution'] ~ '.yml') if ansible_facts['distribution'] != ansible_facts['os_family'] else None,
-          (__distribution_major_split ~ '.yml') if __distribution_major_split != __distribution_major else None,
-          (__distribution_minor_split ~ '.yml') if __distribution_minor_split != __distribution_minor else None,
-          __distribution_major ~ '.yml',
-          __distribution_minor ~ '.yml'
-        ] | select('defined') | select('string') | list
-      }}
   when: __vars_file is file
+  tags:
+    - always
