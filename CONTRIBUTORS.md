@@ -25,10 +25,10 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 
 | Name | Commits | Lines Changed | Last Commit |
 | ---- | ------- | ------------- | ----------- |
-| [Bernd Finger](https://github.com/berndfinger) | 912 | 75050 | 2026-09-22 |
+| [Bernd Finger](https://github.com/berndfinger) | 917 | 75206 | 2026-12-16 |
 | [Janine Fuchs](https://github.com/ja9fuchs) | 485 | 28439 | 2026-07-23 |
+| [Marcel Mamula](https://github.com/marcelmamula) | 220 | 77320 | 2026-12-17 |
 | [Sean Freeman](https://github.com/sean-freeman) | 213 | 25561 | 2025-02-28 |
-| [Marcel Mamula](https://github.com/marcelmamula) | 191 | 64883 | 2026-09-21 |
 | [Nils Koenig](https://github.com/newkit) | 81 | 19806 | 2024-01-29 |
 | [Markus Koch](https://github.com/rhmk) | 76 | 3462 | 2024-12-27 |
 | [Markus Moster](https://github.com/mmoster) | 65 | 7983 | 2022-06-28 |
@@ -45,6 +45,7 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 | Irina Gulina | 2 | 145 | 2024-01-03 |
 | Ranjith Rajaram | 2 | 46 | 2022-11-22 |
 | Karoly Czovek | 2 | 10 | 2022-09-23 |
+| MoenesHUB | 1 | 12 | 2026-12-07 |
 | surajsbharadwaj | 1 | 14 | 2023-08-29 |
 
 ## Contributions by Role
@@ -65,7 +66,7 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 
 | Name | Commits | Lines Changed | Last Commit |
 | ---- | ------- | ------------- | ----------- |
-| [Bernd Finger](https://github.com/berndfinger) | 187 | 12443 | 2026-09-15 |
+| [Bernd Finger](https://github.com/berndfinger) | 188 | 12447 | 2026-12-16 |
 | [Marcel Mamula](https://github.com/marcelmamula) | 27 | 3436 | 2026-07-23 |
 | [Markus Koch](https://github.com/rhmk) | 8 | 220 | 2024-12-27 |
 | [Rob Dobozy](https://github.com/rob0d) | 5 | 47 | 2025-03-12 |
@@ -95,6 +96,7 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 | [Bernd Finger](https://github.com/berndfinger) | 11 | 440 | 2024-07-23 |
 | [Markus Koch](https://github.com/rhmk) | 9 | 114 | 2022-07-20 |
 | [Sean Freeman](https://github.com/sean-freeman) | 2 | 10 | 2022-09-13 |
+| MoenesHUB | 1 | 12 | 2026-12-07 |
 | [Gabriele Puliti](https://github.com/Wabri) | 1 | 10 | 2024-06-25 |
 | Irina Gulina | 1 | 4 | 2024-01-03 |
 
@@ -131,7 +133,7 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 
 | Name | Commits | Lines Changed | Last Commit |
 | ---- | ------- | ------------- | ----------- |
-| [Bernd Finger](https://github.com/berndfinger) | 174 | 14521 | 2026-09-02 |
+| [Bernd Finger](https://github.com/berndfinger) | 177 | 14659 | 2026-12-10 |
 | [Marcel Mamula](https://github.com/marcelmamula) | 34 | 4212 | 2026-07-23 |
 | [Gabriele Puliti](https://github.com/Wabri) | 14 | 308 | 2024-07-23 |
 | [Rainer Leber](https://github.com/rainerleber) | 11 | 51 | 2023-02-01 |
@@ -195,7 +197,7 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 | Name | Commits | Lines Changed | Last Commit |
 | ---- | ------- | ------------- | ----------- |
 | [Janine Fuchs](https://github.com/ja9fuchs) | 53 | 3475 | 2024-01-12 |
-| [Marcel Mamula](https://github.com/marcelmamula) | 20 | 5087 | 2026-09-17 |
+| [Marcel Mamula](https://github.com/marcelmamula) | 21 | 5111 | 2026-10-15 |
 | [Bernd Finger](https://github.com/berndfinger) | 9 | 64 | 2026-08-31 |
 | [Sean Freeman](https://github.com/sean-freeman) | 9 | 744 | 2024-07-23 |
 | [Gabriele Puliti](https://github.com/Wabri) | 1 | 17 | 2024-06-25 |
@@ -205,9 +207,9 @@ For specific role maintainers, see the `README.md` file in the corresponding rol
 
 | Name | Commits | Lines Changed | Last Commit |
 | ---- | ------- | ------------- | ----------- |
-| [Bernd Finger](https://github.com/berndfinger) | 136 | 10146 | 2026-09-21 |
+| [Bernd Finger](https://github.com/berndfinger) | 137 | 10190 | 2026-09-24 |
 | [Sean Freeman](https://github.com/sean-freeman) | 70 | 2303 | 2024-06-20 |
-| [Marcel Mamula](https://github.com/marcelmamula) | 26 | 5424 | 2026-09-15 |
+| [Marcel Mamula](https://github.com/marcelmamula) | 42 | 13983 | 2026-12-17 |
 | [Rob Dobozy](https://github.com/rob0d) | 23 | 684 | 2026-02-19 |
 | [Markus Koch](https://github.com/rhmk) | 6 | 68 | 2022-11-16 |
 | [Janine Fuchs](https://github.com/ja9fuchs) | 5 | 76 | 2024-01-12 |

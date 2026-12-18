@@ -34,13 +34,17 @@ DOCUMENTATION = """
 """
 
 EXAMPLES = """
-# Get detailed validation results
+# Execute without installer
 - set_fact:
     validation: "{{ my_sid | community.sap_install.validate_sap_sid }}"
 
-# Include the SAP System IDs reserved by hdblcm
+# Execute with installer 'hdblcm'
 - set_fact:
     validation: "{{ my_sid | community.sap_install.validate_sap_sid('hdblcm') }}"
+
+- Execute with installer 'swpm'
+- set_fact:
+    validation: "{{ my_sid | community.sap_install.validate_sap_sid('swpm') }}"
 
 # Use in assert with detailed error message
 - assert:

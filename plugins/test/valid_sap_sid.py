@@ -35,17 +35,23 @@ DOCUMENTATION = """
 """
 
 EXAMPLES = """
-# Test if variable is a valid SAP System ID
+# Execute without installer
 - assert:
     that:
       - my_sid is community.sap_install.valid_sap_sid
     fail_msg: "{{ my_sid }} is not a valid SAP System ID"
 
-# Also reject the SAP System IDs reserved by hdblcm
+# Execute with installer 'hdblcm'
 - assert:
     that:
       - my_sid is community.sap_install.valid_sap_sid('hdblcm')
     fail_msg: "{{ my_sid }} is not a valid SAP System ID for hdblcm"
+
+# Execute with installer 'swpm'
+- assert:
+    that:
+      - my_sid is community.sap_install.valid_sap_sid('swpm')
+    fail_msg: "{{ my_sid }} is not a valid SAP System ID for swpm"
 
 # In a conditional
 - debug:

@@ -4,6 +4,34 @@ community.sap\_install Release Notes
 
 .. contents:: Topics
 
+v1.12.0
+=======
+
+Release Summary
+---------------
+
+Rework of sap_swpm, new filter for OS var file loading, updates to sample playbooks, minor changes and bug fixes
+
+Minor Changes
+-------------
+
+- collection - New filter for simplifying OS var file loading (https://github.com/sap-linuxlab/community.sap_install/pull/1256)
+- collection - Update filter comments and document names (https://github.com/sap-linuxlab/community.sap_install/pull/1271)
+- collection - Update sample playbooks and remove deprecated variables (https://github.com/sap-linuxlab/community.sap_install/pull/1255)
+- sap_hana_preconfigure/RHEL - Add RHEL 10.2 requirements for SAP HANA (https://github.com/sap-linuxlab/community.sap_install/pull/1258)
+- sap_hana_preconfigure/RHEL - Add RHEL 9.8 requirements for SAP HANA (https://github.com/sap-linuxlab/community.sap_install/pull/1270)
+- sap_swpm - Detailed Product ID parsing and optional reserved SID validation (https://github.com/sap-linuxlab/community.sap_install/pull/1272)
+- sap_swpm - Provide another way to obtain the file crlbag.p7s (https://github.com/sap-linuxlab/community.sap_install/pull/1251)
+- sap_swpm - Rework to improve and restructure role flow and fact handling (https://github.com/sap-linuxlab/community.sap_install/pull/1259)
+
+Bugfixes
+--------
+
+- sap_general_preconfigure - Do not resolve the DB group name in task name (https://github.com/sap-linuxlab/community.sap_install/pull/1274)
+- sap_ha_install_hana_hsr - Clarify node_name and node_ip documentation (https://github.com/sap-linuxlab/community.sap_install/pull/1266)
+- sap_storage_setup - Fix integer templating in mapping jinja2 for Ansible 2.18 and older (https://github.com/sap-linuxlab/community.sap_install/pull/1254)
+- sap_swpm - Fix integer templating in SWPM file detection for Ansible 2.18 and older (https://github.com/sap-linuxlab/community.sap_install/pull/1250)
+
 v1.11.0
 =======
 
