@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0
+---
+
+- name: Assert that the DNS domain is set
+  ansible.builtin.assert:
+    that: not( (ansible_facts['domain'] is undefined)
+          or (ansible_facts['domain'] is none)
+          or (ansible_facts['domain'] | trim == '') )
+    fail_msg: "FAIL: The DNS domain is not configured! Define the variable 'sap_general_preconfigure_domain' !"
+    success_msg: "PASS: The DNS domain is configured."
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+- name: Assert that variable sap_general_preconfigure_domain is set
+  ansible.builtin.assert:
+    that: not( (sap_general_preconfigure_domain is undefined)
+          or (sap_general_preconfigure_domain is none)
+          or (sap_general_preconfigure_domain | trim == '') )
+    fail_msg: "FAIL: The variable 'sap_general_preconfigure_domain' is not set!"
+    success_msg: "PASS: The variable 'sap_general_preconfigure_domain' is set."
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+
+- name: Get the IPv4 address for the FQDN
+  ansible.builtin.getent:
+    database: ahostsv4
+    key: "{{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }}"
+    service: "{{ sap_general_preconfigure_name_service_source }}"
+  register: __sap_general_preconfigure_register_hostname_to_ipv4addr
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+- name: Assert that there is an entry for the FQDN
+  ansible.builtin.assert:
+    that: __sap_general_preconfigure_register_hostname_to_ipv4addr is succeeded
+    fail_msg: >-
+      FAIL: Could not find {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }}
+      using '{{ sap_general_preconfigure_name_service_source }}' as the name service source!
+    success_msg: "PASS: Found {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }}."
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+- name: Block in case the FQDN was found
+  when: __sap_general_preconfigure_register_hostname_to_ipv4addr is succeeded
+  block:
+
+    - name: Set fact for the resulting IPv4 address
+      ansible.builtin.set_fact:
+        __sap_general_preconfigure_fact_fqdn_to_ipv4addr: >-
+          {{ __sap_general_preconfigure_register_hostname_to_ipv4addr.ansible_facts.getent_ahostsv4.keys() | list | first }}
+      ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+    - name: Assert that the IPv4 address for the FQDN is resolved correctly
+      ansible.builtin.assert:
+        that: __sap_general_preconfigure_fact_fqdn_to_ipv4addr == sap_general_preconfigure_ip
+        fail_msg: >-
+           FAIL: {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }} is resolved to
+           {{ __sap_general_preconfigure_fact_fqdn_to_ipv4addr }}
+           instead of the expected {{ sap_general_preconfigure_ip }}!
+        success_msg: >-
+          PASS: {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }} is correctly resolved to
+          {{ sap_general_preconfigure_ip }}."
+      ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+
+- name: Get the FQDN of the IPv4 address
+  ansible.builtin.getent:
+    database: hosts
+    key: "{{ sap_general_preconfigure_ip }}"
+    service: "{{ sap_general_preconfigure_name_service_source }}"
+  register: __sap_general_preconfigure_register_ipv4addr_to_hostname
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+- name: Assert that there is an entry for the IPv4 address
+  ansible.builtin.assert:
+    that: __sap_general_preconfigure_register_ipv4addr_to_hostname is succeeded
+    fail_msg: >
+      FAIL: Could not find {{ sap_general_preconfigure_ip }}
+      using '{{ sap_general_preconfigure_name_service_source }}' as the name service source!
+    success_msg: "PASS: Found {{ sap_general_preconfigure_ip }}."
+  ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+- name: Block in case the IPv4 address was found
+  when: __sap_general_preconfigure_register_ipv4addr_to_hostname is succeeded
+  block:
+
+    - name: Set fact for the resulting hostname
+      ansible.builtin.set_fact:
+        __sap_general_preconfigure_fact_ipv4addr_to_hostname: >-
+          {{ __sap_general_preconfigure_register_ipv4addr_to_hostname.ansible_facts.getent_hosts.values()
+          | list | first | first }}
+      ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"
+
+    - name: Assert that the hostname to IPv4 address is resolved correctly
+      ansible.builtin.assert:
+        that: __sap_general_preconfigure_fact_ipv4addr_to_hostname == sap_general_preconfigure_hostname ~ '.' ~ sap_general_preconfigure_domain
+        fail_msg: >-
+          FAIL: {{ sap_general_preconfigure_ip }} is resolved to {{ __sap_general_preconfigure_fact_ipv4addr_to_hostname }}
+          instead of the expected {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }}!"
+        success_msg: >-
+          PASS: {{ sap_general_preconfigure_ip }} is correctly resolved to
+          {{ sap_general_preconfigure_hostname }}.{{ sap_general_preconfigure_domain }}."
+      ignore_errors: "{{ sap_general_preconfigure_assert_ignore_errors | d(false) }}"

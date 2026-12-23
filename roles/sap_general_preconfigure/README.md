@@ -390,6 +390,15 @@ List of SAP directories to be created.<br>
 Set to `false` if you do not want to modify the SELinux labels for the SAP directories set<br>
 in variable `sap_general_preconfigure_sap_directories`.<br>
 
+### sap_general_preconfigure_name_service_source
+- _Type:_ `str`
+- _Default:_ `'dns'`
+- _Possible Values:_<br>
+  - `dns`
+  - `files`
+
+Name service source for the name resolution assertions. Use `files` to check /etc/hosts instead of DNS.
+
 ### sap_general_preconfigure_size_of_tmpfs_gb
 - _Type:_ `str`
 - _Default:_ `"{{ ((0.75 * (ansible_facts['memtotal_mb'] + ansible_facts['swaptotal_mb'])) / 1024) | round | int }}"`
